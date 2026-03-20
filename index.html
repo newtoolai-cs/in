@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Creative Program Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --pink: #FF2D55;
+    --pink-light: #FFF0F3;
+    --bg: #FFFFFF;
+    --text: #1A1A1A;
+    --text-secondary: #8E8E93;
+    --border: #E5E5EA;
+    --card-bg: #F9F9F9;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .phone-frame {
+    width: 100%;
+    min-height: 100vh;
+    background: var(--bg);
+    position: relative;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px 8px;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 10;
+  }
+
+  .header-back {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: none;
+    background: none;
+    font-size: 20px;
+    color: var(--text);
+  }
+
+  .header-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .header-menu {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: none;
+    background: none;
+    font-size: 18px;
+    color: var(--text);
+    letter-spacing: 2px;
+  }
+
+  .last-updated {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-secondary);
+    padding: 4px 0 12px;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 0;
+    padding: 0 20px;
+    margin-bottom: 20px;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 10px 0;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 500;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab:first-child { border-radius: 8px 0 0 8px; }
+  .tab:last-child { border-radius: 0 8px 8px 0; }
+  .tab:not(:last-child) { border-right: none; }
+
+  .tab.active {
+    background: var(--text);
+    color: white;
+    border-color: var(--text);
+  }
+
+  /* Balance Section */
+  .balance-section {
+    text-align: center;
+    padding: 0 20px 16px;
+  }
+
+  .balance-amount {
+    font-size: 42px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -1px;
+    line-height: 1.1;
+  }
+
+  .balance-amount .dollar { font-size: 28px; vertical-align: top; margin-right: 2px; }
+
+  .balance-label {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .balance-label .info-icon {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1.5px solid var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    cursor: pointer;
+  }
+
+  .yesterday {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 4px;
+  }
+
+  .yesterday .fire { margin-right: 2px; }
+  .yesterday .amount { color: var(--text); font-weight: 600; }
+
+  /* View Balance Button */
+  .view-balance-btn {
+    display: block;
+    width: calc(100% - 40px);
+    margin: 12px auto 20px;
+    padding: 14px;
+    background: var(--pink);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+
+  .view-balance-btn:hover { opacity: 0.9; }
+
+  /* Chart */
+  .chart-container {
+    padding: 0 10px 10px;
+    position: relative;
+  }
+
+  .chart-svg { width: 100%; height: auto; }
+
+  .chart-y-labels {
+    position: absolute;
+    right: 14px;
+    top: 0;
+    bottom: 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-secondary);
+    pointer-events: none;
+  }
+
+  .chart-x-labels {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 20px 0;
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  /* Tooltip */
+  .chart-tooltip {
+    position: absolute;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    pointer-events: none;
+    right: 60px;
+    top: 10px;
+  }
+
+  .chart-tooltip .tooltip-date {
+    color: var(--text-secondary);
+    font-size: 11px;
+  }
+
+  .chart-tooltip .tooltip-amount {
+    color: var(--text);
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  /* Performance Stats */
+  .performance-section {
+    padding: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .performance-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .performance-title .info-icon {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1.5px solid var(--text-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
+  .stats-row {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .stat-item { text-align: left; }
+  .stat-item:last-child { text-align: right; }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+  }
+
+  .stat-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .stat-value .prefix {
+    color: var(--pink);
+    font-size: 14px;
+  }
+
+  /* Videos Section */
+  .videos-section {
+    padding: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .videos-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .videos-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* Toggle */
+  .toggle {
+    width: 48px;
+    height: 28px;
+    background: #4CD964;
+    border-radius: 14px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.3s;
+    border: none;
+  }
+
+  .toggle::after {
+    content: '';
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    background: white;
+    border-radius: 50%;
+    top: 2px;
+    right: 2px;
+    transition: transform 0.3s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  }
+
+  .customize-list {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text);
+    font-weight: 500;
+    margin-bottom: 6px;
+    cursor: pointer;
+  }
+
+  .customize-list svg { width: 16px; height: 16px; }
+
+  .videos-description {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 16px;
+    line-height: 1.4;
+  }
+
+  /* Video Items */
+  .video-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .video-item:hover { background: var(--card-bg); margin: 0 -20px; padding: 12px 20px; }
+  .video-item:last-child { border-bottom: none; }
+
+  .video-thumb {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    background: #1a1a2e;
+    flex-shrink: 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .video-thumb-inner {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .video-thumb-icon {
+    width: 20px;
+    height: 20px;
+    color: rgba(255,255,255,0.6);
+  }
+
+  .video-info { flex: 1; min-width: 0; }
+
+  .video-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 2px;
+  }
+
+  .video-date {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .video-reward {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    flex-shrink: 0;
+  }
+
+  .video-reward .prefix { color: var(--pink); font-size: 13px; }
+
+  /* Bottom Nav */
+  .bottom-nav {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 10px 0 28px;
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    max-width: 480px;
+    margin: 0 auto;
+    z-index: 20;
+  }
+
+  .content-scroll {
+    padding-bottom: 80px;
+  }
+
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    border: none;
+    background: none;
+    font-family: inherit;
+    min-width: 64px;
+  }
+
+  .nav-item svg {
+    width: 24px;
+    height: 24px;
+    color: var(--text-secondary);
+  }
+
+  .nav-item.active svg { color: var(--text); }
+
+  .nav-label {
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .nav-item.active .nav-label {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* Screens */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .content-scroll {
+    overflow-y: visible;
+  }
+
+  /* Reward Details Page */
+  .reward-video-card {
+    display: flex;
+    gap: 12px;
+    padding: 16px 20px;
+    align-items: flex-start;
+  }
+
+  .reward-video-thumb {
+    width: 56px;
+    height: 56px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    flex-shrink: 0;
+  }
+
+  .reward-video-info { flex: 1; }
+
+  .reward-video-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.4;
+    margin-bottom: 4px;
+  }
+
+  .reward-video-date {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .reward-total {
+    text-align: center;
+    padding: 16px 20px 24px;
+  }
+
+  .reward-total-label {
+    font-size: 14px;
+    color: var(--text);
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+
+  .reward-total-amount {
+    font-size: 42px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -1px;
+  }
+
+  .reward-total-amount .dollar {
+    color: #4CD964;
+    font-size: 28px;
+  }
+
+  /* Reward Trend */
+  .reward-trend-section {
+    padding: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .reward-trend-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .reward-trend-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .reward-trend-period {
+    font-size: 13px;
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    cursor: pointer;
+    background: none;
+  }
+
+  .bar-chart {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    height: 140px;
+    gap: 8px;
+    padding: 0 8px;
+  }
+
+  .bar-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+    justify-content: flex-end;
+  }
+
+  .bar {
+    width: 100%;
+    max-width: 32px;
+    border-radius: 4px 4px 0 0;
+    background: linear-gradient(to top, #FFB6C1, #FF8DA1);
+    transition: height 0.5s ease;
+  }
+
+  .bar-label {
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .bar-chart-y {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 140px;
+    font-size: 11px;
+    color: var(--text-secondary);
+    padding-right: 8px;
+    text-align: right;
+    min-width: 30px;
+  }
+
+  .bar-chart-wrapper {
+    display: flex;
+    gap: 0;
+  }
+
+  /* Divider line for sections */
+  .section-divider {
+    height: 8px;
+    background: #F2F2F7;
+  }
+</style>
+</head>
+<body>
+
+<div class="phone-frame">
+
+  <!-- SCREEN 1: Dashboard -->
+  <div class="screen active" id="screen-dashboard">
+    <div class="header">
+      <button class="header-back">&#8592;</button>
+      <span class="header-title">Creative Program Dashboard</span>
+      <button class="header-menu">&#8943;</button>
+    </div>
+
+    <div class="content-scroll">
+      <div class="last-updated">Last updated: 28-11</div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab active" data-period="30">30 days</button>
+        <button class="tab" data-period="180">6 months</button>
+        <button class="tab" data-period="all">All time</button>
+      </div>
+
+      <!-- Balance -->
+      <div class="balance-section">
+        <div class="balance-amount"><span class="dollar">$</span>1,881.01</div>
+        <div class="balance-label">
+          Estimated rewards
+          <span class="info-icon">i</span>
+        </div>
+        <div class="yesterday">
+          Yesterday: <span class="fire">🔥</span><span class="amount">126.02</span>
+        </div>
+      </div>
+
+      <!-- View Balance Button -->
+      <button class="view-balance-btn">View balance</button>
+
+      <!-- Chart -->
+      <div class="chart-container">
+        <div class="chart-tooltip">
+          <div class="tooltip-date">28-11</div>
+          <div class="tooltip-amount">$323.00</div>
+        </div>
+        <svg class="chart-svg" viewBox="0 0 335 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Grid lines -->
+          <line x1="0" y1="10" x2="290" y2="10" stroke="#F2F2F7" stroke-width="1"/>
+          <line x1="0" y1="44" x2="290" y2="44" stroke="#F2F2F7" stroke-width="1"/>
+          <line x1="0" y1="78" x2="290" y2="78" stroke="#F2F2F7" stroke-width="1"/>
+          <line x1="0" y1="112" x2="290" y2="112" stroke="#F2F2F7" stroke-width="1"/>
+          <line x1="0" y1="146" x2="290" y2="146" stroke="#F2F2F7" stroke-width="1"/>
+          <line x1="0" y1="170" x2="290" y2="170" stroke="#F2F2F7" stroke-width="1"/>
+
+          <!-- Y-axis labels -->
+          <text x="300" y="14" font-size="10" fill="#8E8E93">371</text>
+          <text x="300" y="48" font-size="10" fill="#8E8E93">297</text>
+          <text x="300" y="82" font-size="10" fill="#8E8E93">223</text>
+          <text x="300" y="116" font-size="10" fill="#8E8E93">149</text>
+          <text x="300" y="150" font-size="10" fill="#8E8E93">74</text>
+          <text x="300" y="174" font-size="10" fill="#8E8E93">0</text>
+
+          <!-- Area fill -->
+          <path d="M10 168 L60 165 L120 160 L170 158 L210 155 L250 110 L280 20 L280 170 L10 170 Z"
+                fill="url(#pinkGradient)" opacity="0.3"/>
+
+          <!-- Line -->
+          <path d="M10 168 L60 165 L120 160 L170 158 L210 155 L250 110 L280 20"
+                stroke="#FF2D55" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+          <!-- Dot at end -->
+          <circle cx="280" cy="20" r="5" fill="#FF2D55"/>
+          <circle cx="280" cy="20" r="3" fill="white"/>
+
+          <!-- Vertical dashed line from dot -->
+          <line x1="280" y1="20" x2="280" y2="170" stroke="#FF2D55" stroke-width="1" stroke-dasharray="3,3" opacity="0.4"/>
+
+          <defs>
+            <linearGradient id="pinkGradient" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FF2D55" stop-opacity="0.2"/>
+              <stop offset="100%" stop-color="#FF2D55" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="chart-x-labels">
+          <span>0-10</span>
+          <span>5-11</span>
+          <span>11-11</span>
+          <span>17-11</span>
+          <span>23-11</span>
+          <span>28-11</span>
+        </div>
+      </div>
+
+      <!-- Performance Stats -->
+      <div class="performance-section">
+        <div class="performance-title">
+          Performance in last 30 days
+          <span class="info-icon">i</span>
+        </div>
+        <div class="stats-row">
+          <div class="stat-item">
+            <div class="stat-label">Estimated rewards</div>
+            <div class="stat-value"><span class="prefix">$</span>1,881.01</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Qualified views</div>
+            <div class="stat-value">8.4M</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">RPM</div>
+            <div class="stat-value"><span class="prefix">$</span>0.22</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Videos Section -->
+      <div class="videos-section">
+        <div class="videos-header">
+          <span class="videos-title">Videos</span>
+          <button class="toggle" id="videosToggle"></button>
+        </div>
+        <div class="customize-list">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
+            <circle cx="8" cy="6" r="2" fill="currentColor"/><circle cx="16" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/>
+          </svg>
+          Customize list
+        </div>
+        <div class="videos-description">Showing qualified videos and their rewards in the last 30 days.</div>
+
+        <!-- Video List -->
+        <div id="videoList">
+          <div class="video-item" onclick="showRewardDetails(0)">
+            <div class="video-thumb"><div class="video-thumb-inner"></div></div>
+            <div class="video-info">
+              <div class="video-name">Is shadow faster than light? #universe...</div>
+              <div class="video-date">Published: 14-11-2023</div>
+            </div>
+            <div class="video-reward"><span class="prefix">$</span>187.95</div>
+          </div>
+
+          <div class="video-item" onclick="showRewardDetails(1)">
+            <div class="video-thumb"><div class="video-thumb-inner"></div></div>
+            <div class="video-info">
+              <div class="video-name">the solar system is bigger than we thou...</div>
+              <div class="video-date">Published: 10-11-2023</div>
+            </div>
+            <div class="video-reward"><span class="prefix">$</span>156.32</div>
+          </div>
+
+          <div class="video-item" onclick="showRewardDetails(2)">
+            <div class="video-thumb"><div class="video-thumb-inner"></div></div>
+            <div class="video-info">
+              <div class="video-name">astronomy | collision between the bigge...</div>
+              <div class="video-date">Published: 3-11-2023</div>
+            </div>
+            <div class="video-reward"><span class="prefix">$</span>894.03</div>
+          </div>
+
+          <div class="video-item" onclick="showRewardDetails(3)">
+            <div class="video-thumb"><div class="video-thumb-inner"></div></div>
+            <div class="video-info">
+              <div class="video-name">what happens inside a black hole #phy...</div>
+              <div class="video-date">Published: 28-10-2023</div>
+            </div>
+            <div class="video-reward"><span class="prefix">$</span>142.88</div>
+          </div>
+
+          <div class="video-item" onclick="showRewardDetails(4)">
+            <div class="video-thumb"><div class="video-thumb-inner"></div></div>
+            <div class="video-info">
+              <div class="video-name">neutron stars explained in 60 seconds...</div>
+              <div class="video-date">Published: 22-10-2023</div>
+            </div>
+            <div class="video-reward"><span class="prefix">$</span>98.45</div>
+          </div>
+
+          <div class="video-item" onclick="showRewardDetails(5)">
+            <div class="video-thumb"><div class="video-thumb-inner"></div></div>
+            <div class="video-info">
+              <div class="video-name">the universe is expanding faster than li...</div>
+              <div class="video-date">Published: 18-10-2023</div>
+            </div>
+            <div class="video-reward"><span class="prefix">$</span>20.81</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Nav -->
+    <div class="bottom-nav">
+      <button class="nav-item active" onclick="showScreen('dashboard')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h1v7c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-7h1a1 1 0 0 0 .7-1.7l-9-9a1 1 0 0 0-1.4 0l-9 9A1 1 0 0 0 3 13z"/></svg>
+        <span class="nav-label">Dashboard</span>
+      </button>
+      <button class="nav-item" onclick="showScreen('activity')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="nav-label">Activity</span>
+      </button>
+      <button class="nav-item" onclick="showScreen('details')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+        <span class="nav-label">Details</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: Reward Details -->
+  <div class="screen" id="screen-reward-details">
+    <div class="header">
+      <button class="header-back" onclick="showScreen('dashboard')">&#8592;</button>
+      <span class="header-title">Reward Details</span>
+      <button class="header-menu">&#8943;</button>
+    </div>
+
+    <div class="content-scroll">
+      <!-- Video Card -->
+      <div class="reward-video-card">
+        <div class="reward-video-thumb"></div>
+        <div class="reward-video-info">
+          <div class="reward-video-title" id="rewardVideoTitle">astronomy | collision between the biggest stars in the universe #blackholes #neutronstar...</div>
+          <div class="reward-video-date" id="rewardVideoDate">Published: 3-11-2023</div>
+        </div>
+      </div>
+
+      <!-- Total Reward -->
+      <div class="reward-total">
+        <div class="reward-total-label">Total estimated rewards to date</div>
+        <div class="reward-total-amount"><span class="dollar">$</span><span id="rewardTotalValue">894.03</span></div>
+      </div>
+
+      <!-- Performance Stats -->
+      <div class="performance-section">
+        <div class="performance-title">
+          Performance in last 30 days
+          <span class="info-icon">i</span>
+        </div>
+        <div class="stats-row">
+          <div class="stat-item">
+            <div class="stat-label">Estimated rewards</div>
+            <div class="stat-value"><span class="prefix">$</span><span id="rewardEstimated">894.03</span></div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Qualified views</div>
+            <div class="stat-value" id="rewardViews">3.2M</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">RPM</div>
+            <div class="stat-value"><span class="prefix">$</span><span id="rewardRPM">0.27</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reward Trend -->
+      <div class="reward-trend-section">
+        <div class="reward-trend-header">
+          <span class="reward-trend-title">Reward trend</span>
+          <button class="reward-trend-period">7 days &#9662;</button>
+        </div>
+
+        <div class="bar-chart-wrapper">
+          <div class="bar-chart-y">
+            <span>0.47</span>
+            <span>0.42</span>
+            <span>0.32</span>
+            <span>0.21</span>
+          </div>
+          <div class="bar-chart" id="barChart">
+            <div class="bar-col">
+              <div class="bar" style="height: 50%"></div>
+              <span class="bar-label">Mon</span>
+            </div>
+            <div class="bar-col">
+              <div class="bar" style="height: 60%"></div>
+              <span class="bar-label">Tue</span>
+            </div>
+            <div class="bar-col">
+              <div class="bar" style="height: 72%"></div>
+              <span class="bar-label">Wed</span>
+            </div>
+            <div class="bar-col">
+              <div class="bar" style="height: 82%"></div>
+              <span class="bar-label">Thu</span>
+            </div>
+            <div class="bar-col">
+              <div class="bar" style="height: 90%"></div>
+              <span class="bar-label">Fri</span>
+            </div>
+            <div class="bar-col">
+              <div class="bar" style="height: 78%"></div>
+              <span class="bar-label">Sat</span>
+            </div>
+            <div class="bar-col">
+              <div class="bar" style="height: 100%"></div>
+              <span class="bar-label">Sun</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Nav -->
+    <div class="bottom-nav">
+      <button class="nav-item" onclick="showScreen('dashboard')">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h1v7c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-7h1a1 1 0 0 0 .7-1.7l-9-9a1 1 0 0 0-1.4 0l-9 9A1 1 0 0 0 3 13z"/></svg>
+        <span class="nav-label">Dashboard</span>
+      </button>
+      <button class="nav-item" onclick="showScreen('activity')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="nav-label">Activity</span>
+      </button>
+      <button class="nav-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+        <span class="nav-label">Details</span>
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Video data
+  const videos = [
+    { title: 'Is shadow faster than light? #universe #physics #science...', date: 'Published: 14-11-2023', reward: '187.95', views: '1.8M', rpm: '0.10' },
+    { title: 'the solar system is bigger than we thought #space #astronomy...', date: 'Published: 10-11-2023', reward: '156.32', views: '1.4M', rpm: '0.11' },
+    { title: 'astronomy | collision between the biggest stars in the universe #blackholes #neutronstar...', date: 'Published: 3-11-2023', reward: '894.03', views: '3.2M', rpm: '0.27' },
+    { title: 'what happens inside a black hole #physics #space...', date: 'Published: 28-10-2023', reward: '142.88', views: '980K', rpm: '0.15' },
+    { title: 'neutron stars explained in 60 seconds #astronomy #science...', date: 'Published: 22-10-2023', reward: '98.45', views: '620K', rpm: '0.16' },
+    { title: 'the universe is expanding faster than light #cosmology...', date: 'Published: 18-10-2023', reward: '20.81', views: '180K', rpm: '0.12' }
+  ];
+
+  function showScreen(screen) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    if (screen === 'dashboard') {
+      document.getElementById('screen-dashboard').classList.add('active');
+    } else if (screen === 'details' || screen === 'reward-details') {
+      document.getElementById('screen-reward-details').classList.add('active');
+    } else {
+      document.getElementById('screen-dashboard').classList.add('active');
+    }
+  }
+
+  function showRewardDetails(index) {
+    const video = videos[index];
+    document.getElementById('rewardVideoTitle').textContent = video.title;
+    document.getElementById('rewardVideoDate').textContent = video.date;
+    document.getElementById('rewardTotalValue').textContent = video.reward;
+    document.getElementById('rewardEstimated').textContent = video.reward;
+    document.getElementById('rewardViews').textContent = video.views;
+    document.getElementById('rewardRPM').textContent = video.rpm;
+    showScreen('reward-details');
+  }
+
+  // Tab switching
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>
